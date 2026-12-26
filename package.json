@@ -1,0 +1,19 @@
+{
+  "name": "checkout-drill",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "demo": "npm run build && node scripts/demo.mjs",
+    "web": "npm run build && node scripts/web.mjs",
+    "start": "node scripts/web.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
+}
