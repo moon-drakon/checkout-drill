@@ -4,6 +4,10 @@ Checkout Drill is a fake payment gateway that fails on purpose. It runs four pay
 
 Two demo shops are included. Both accept a normal payment. The naive shop fails all four drills, and the safe shop passes all four.
 
+[See the report](https://moon-drakon.github.io/checkout-drill/). It is a recorded run: CI runs the drills on each push to `main` and publishes the result. To run the drills yourself, follow [Run it](#run-it).
+
+[![CI](https://github.com/moon-drakon/checkout-drill/actions/workflows/ci.yml/badge.svg)](https://github.com/moon-drakon/checkout-drill/actions/workflows/ci.yml)
+
 ![The report page: the naive shop fails four drills and the safe shop passes them](docs/report.png)
 
 ## The drills
@@ -71,7 +75,7 @@ The exit code is 0 if all drills pass, 1 if a drill fails, and 2 if a drill cann
 
 ## Tests
 
-`npm test` runs 90 tests. The engine tests give one bug at a time to a correct shop, and check that only the matching drill fails.
+`npm test` runs 92 tests. The engine tests give one bug at a time to a correct shop, and check that only the matching drill fails.
 
 ## Limits
 
@@ -79,6 +83,7 @@ The exit code is 0 if all drills pass, 1 if a drill fails, and 2 if a drill cann
 - PGlite uses one connection. The project is not tested with a PostgreSQL server and many connections.
 - The gateway does not send a failed webhook again.
 - The shop reports its own stock. The engine cannot detect a shop that reports a false number.
+- The published report has no button. The live version needs four servers, so it runs on your computer.
 - The demo shops keep orders in memory. A restart deletes them.
 
 This is a learning project. It uses no real money, card data, or payment company.

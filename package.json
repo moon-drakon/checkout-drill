@@ -10,7 +10,8 @@
     "test": "npm test --workspaces --if-present",
     "demo": "npm run build && node scripts/demo.mjs",
     "web": "npm run build && node scripts/web.mjs",
-    "start": "node scripts/web.mjs"
+    "start": "node scripts/web.mjs",
+    "report": "npm run build && node scripts/report.mjs"
   },
   "engines": {
     "node": ">=22"

@@ -5,3 +5,5 @@ data/
 .next/
 next-env.d.ts
 *.tsbuildinfo
+report.json
+out/

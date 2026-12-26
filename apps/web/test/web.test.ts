@@ -1,10 +1,17 @@
 import type { DrillResult, Report } from '@checkout-drill/drills'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const runDrills = vi.hoisted(() => vi.fn())
 vi.mock('@checkout-drill/drills', () => ({ runDrills }))
 
 import { POST } from '../app/api/drills/route'
+import { Board } from '../app/board'
+import { readRecorded } from '../lib/recorded'
 import { cell, type ColumnState, score, shortIds } from '../lib/view'
 
 const result = (id: string, verdict: DrillResult['verdict']): DrillResult => ({ id, title: id, verdict, problems: [], timeline: [] })
@@ -80,5 +87,27 @@ describe('the report', () => {
 
   it('shortens IDs and keeps other text', () => {
     expect(shortIds('Paid 5f0dca5b-700d-4abd-968b-f4b26f30bd93 now')).toBe('Paid 5f0dca5b now')
+  })
+})
+
+describe('the recorded page', () => {
+  const rows = [{ id: 'b', title: 'Drill B', summary: 'Summary', rules: ['Rule'] }]
+
+  it('shows the saved report, its date, and its CI run, without a button', () => {
+    const file = join(mkdtempSync(join(tmpdir(), 'drill-')), 'report.json')
+    const saved = { date: '2026-12-26T23:30:00Z', commit: 'abcdef1234567', runId: '42', reports: { naive: report, safe: report } }
+    writeFileSync(file, JSON.stringify(saved))
+    const html = renderToStaticMarkup(createElement(Board, { rows, recorded: readRecorded(file) }))
+    expect(html).toContain('recorded run from 26 December 2026')
+    expect(html).toContain('https://github.com/moon-drakon/checkout-drill/actions/runs/42')
+    expect(html).toContain('commit abcdef1')
+    expect(html).toContain('Naive shop: 1 of 2 drills passed.')
+    expect(html).not.toContain('<button')
+  })
+
+  it('has a button and no recorded text on the live page', () => {
+    const html = renderToStaticMarkup(createElement(Board, { rows }))
+    expect(html).toContain('<button')
+    expect(html).not.toContain('recorded run')
   })
 })

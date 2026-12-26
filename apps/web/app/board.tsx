@@ -2,6 +2,7 @@
 
 import type { DrillResult, Report } from '@checkout-drill/drills'
 import { useState } from 'react'
+import type { Recorded } from '../lib/recorded'
 import { type Badge, cell, type ColumnState, score, shortIds } from '../lib/view'
 
 interface Row {
@@ -43,8 +44,13 @@ async function requestRun(shop: ShopKey): Promise<ColumnState> {
   return { step: 'failed', message: 'The report server did not answer. Run the drills again.' }
 }
 
-export function Board({ rows }: { rows: Row[] }) {
-  const [columns, setColumns] = useState<Record<ShopKey, ColumnState>>({ naive: { step: 'idle' }, safe: { step: 'idle' } })
+/** With `recorded`, the page shows that report and has no button. */
+export function Board({ rows, recorded }: { rows: Row[]; recorded?: Recorded }) {
+  const [columns, setColumns] = useState<Record<ShopKey, ColumnState>>(
+    recorded
+      ? { naive: { step: 'done', report: recorded.reports.naive }, safe: { step: 'done', report: recorded.reports.safe } }
+      : { naive: { step: 'idle' }, safe: { step: 'idle' } },
+  )
   const states = SHOPS.map((shop) => columns[shop.key])
   const busy = states.some((state) => state.step === 'running')
   const finished = states.every((state) => state.step === 'done' || state.step === 'failed')
@@ -62,19 +68,43 @@ export function Board({ rows }: { rows: Row[] }) {
   return (
     <>
       <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <button
-          type="button"
-          onClick={runAll}
-          disabled={busy}
-          className="min-h-12 cursor-pointer rounded-md bg-action px-6 font-semibold text-white transition-colors hover:bg-action-dark disabled:cursor-wait disabled:bg-soft"
-        >
-          {busy ? 'Running the drills' : finished ? 'Run the drills again' : 'Run the drills'}
-        </button>
+        {!recorded && (
+          <button
+            type="button"
+            onClick={runAll}
+            disabled={busy}
+            className="min-h-12 cursor-pointer rounded-md bg-action px-6 font-semibold text-white transition-colors hover:bg-action-dark disabled:cursor-wait disabled:bg-soft"
+          >
+            {busy ? 'Running the drills' : finished ? 'Run the drills again' : 'Run the drills'}
+          </button>
+        )}
         <p role="status" aria-atomic="true" className="text-soft">
           {busy && 'This takes about five seconds.'}
           {finished && SHOPS.map((shop) => `${shop.name}: ${score(columns[shop.key])}.`).join(' ')}
         </p>
       </div>
+
+      {recorded && (
+        <p className="mt-2 text-soft">
+          This is a recorded run from {recorded.date}
+          {recorded.run && (
+            <>
+              , made by{' '}
+              <a href={recorded.run.url} className="font-medium text-action underline underline-offset-2">
+                CI for commit {recorded.run.commit}
+              </a>
+            </>
+          )}
+          . To run the drills yourself, follow the{' '}
+          <a
+            href="https://github.com/moon-drakon/checkout-drill#run-it"
+            className="font-medium text-action underline underline-offset-2"
+          >
+            steps on GitHub
+          </a>
+          .
+        </p>
+      )}
 
       <section aria-label="Results" className="mt-8 overflow-hidden rounded-lg border border-rule bg-sheet">
         <div className={`${GRID} border-b-2 border-ink px-4 py-4 sm:px-6`}>
